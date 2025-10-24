@@ -94,6 +94,17 @@ jobs:
             test_dockerfile: Dockerfile.alpine
             cache_path: linux-x64
             is_debug: "0"
+          - name: linux/x86_64
+            platform: linux/amd64
+            suffix: server-alpine-x64
+            os: alpine
+            machine_label: ubuntu-latest
+            build_test_image: true
+            dockerfile: Dockerfile.alpine-server
+            compiler_dockerfile: Dockerfile.compiler_alpine
+            test_dockerfile: Dockerfile.alpine
+            cache_path: linux-x64
+            is_debug: "0"
           - name: linux/arm64
             platform: linux/arm64
             suffix: alpine-arm64v8
@@ -101,6 +112,17 @@ jobs:
             machine_label: ubuntu-24.04-arm
             build_test_image: true
             dockerfile: Dockerfile.alpine
+            compiler_dockerfile: Dockerfile.compiler_alpine
+            test_dockerfile: Dockerfile.alpine
+            cache_path: linux-arm64v8
+            is_debug: "0"
+          - name: linux/arm64
+            platform: linux/arm64
+            suffix: server-alpine-arm64v8
+            os: alpine
+            machine_label: ubuntu-24.04-arm
+            build_test_image: true
+            dockerfile: Dockerfile.alpine-server
             compiler_dockerfile: Dockerfile.compiler_alpine
             test_dockerfile: Dockerfile.alpine
             cache_path: linux-arm64v8
@@ -120,6 +142,26 @@ jobs:
             machine_label: ${{ format('rhel8-build-{0}-{1}', github.run_id, github.run_number) }}
             build_test_image: false
             cache_path: linux-x64
+            is_debug: "0"
+          - name: linux/amd64
+            platform: linux/amd64
+            suffix: server-x64
+            os: ubuntu
+            machine_label: ubuntu-latest
+            build_test_image: true
+            dockerfile: Dockerfile.server
+            test_dockerfile: Dockerfile.debian
+            cache_path: linux-x64
+            is_debug: "0"
+          - name: linux/arm64
+            platform: linux/arm64
+            suffix: server-arm64v8
+            os: ubuntu
+            machine_label: ubuntu-24.04-arm
+            build_test_image: true
+            dockerfile: Dockerfile.server
+            test_dockerfile: Dockerfile.debian
+            cache_path: linux-arm64v8
             is_debug: "0"
           - name: linux/amd64
             platform: linux/amd64
@@ -159,7 +201,7 @@ jobs:
       - name: Safe dir
         run: git config --global --add safe.directory '*'
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           set-safe-directory: "*"
           submodules: recursive
@@ -403,7 +445,7 @@ jobs:
         platform:
           - machine_label: ${{ format('rhel-build-{0}-{1}', github.run_id, github.run_number) }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: ./.github/actions/cleanup-runner
         with:
           service_account_key: ${{ secrets.GCP_SA_KEY }}
@@ -436,7 +478,7 @@ jobs:
             machine_label: ubuntu-24.04-arm
     steps:
       - name: Download image
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v5
         with:
           name: falkordb-tests-${{ matrix.platform.suffix }}
           path: /tmp
@@ -482,7 +524,7 @@ jobs:
             machine_label: ubuntu-24.04-arm
     steps:
       - name: Download image
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v5
         with:
           name: falkordb-tests-${{ matrix.platform.suffix }}
           path: /tmp
@@ -529,7 +571,7 @@ jobs:
             machine_label: ubuntu-24.04-arm
     steps:
       - name: Download image
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v5
         with:
           name: falkordb-tests-${{ matrix.platform.suffix }}
           path: /tmp
@@ -575,7 +617,7 @@ jobs:
             machine_label: ubuntu-24.04-arm
     steps:
       - name: Download image
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v5
         with:
           name: falkordb-tests-${{ matrix.platform.suffix }}
           path: /tmp
@@ -609,7 +651,7 @@ jobs:
   #    ARCH: ${{ matrix.platform == 'linux/amd64' && 'x64' || 'arm64v8' }}
   #  steps:
   #    - name: Download image
-  #      uses: actions/download-artifact@v4
+  #      uses: actions/download-artifact@v5
   #      with:
   #        name: falkordb-tests-${{ matrix.platform.suffix }}
   #        path: /tmp
@@ -631,7 +673,7 @@ jobs:
   #  needs: upgrade-tests
   #  runs-on: ubuntu-latest
   #  steps:
-  #    - uses: actions/checkout@v4
+  #    - uses: actions/checkout@v5
   #    - uses: ./.github/actions/cleanup-runner
   #      with:
   #        service_account_key: ${{ secrets.GCP_SA_KEY }}
@@ -664,7 +706,7 @@ jobs:
             machine_label: ubuntu-24.04-arm
     steps:
       - name: Download image
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v5
         with:
           name: falkordb-${{ matrix.platform.suffix }}
           path: /tmp
@@ -674,7 +716,7 @@ jobs:
         run: |
           docker load --input /tmp/falkordb-${{ matrix.platform.suffix }}.tar
       - name: Set up Trivy
-        uses: aquasecurity/trivy-action@0.32.0
+        uses: aquasecurity/trivy-action@0.33.0
         with:
           image-ref: falkordb/falkordb-${{ matrix.platform.suffix }}
           severity: CRITICAL,HIGH
@@ -684,6 +726,6 @@ jobs:
           scan-type: image
           # ignore-policy: .github/trivy-ignore-policy.json
       - name: Upload Trivy scan results to GitHub Security tab
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: 'trivy-results.sarif'

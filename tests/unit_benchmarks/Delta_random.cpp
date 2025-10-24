@@ -69,7 +69,7 @@ void Delta_Random_Matrix
 	GrB_OK(GrB_Matrix_apply(DP, NULL, NULL, GxB_ONE_BOOL, DP, NULL));
 
 
-	Delta_Matrix_setMatrices(mtx, M, DP, DM);
+	Delta_Matrix_setMatrices(mtx, &M, &DP, &DM);
 	GrB_OK (Delta_Matrix_wait(mtx, false));
 
 	*A = mtx;

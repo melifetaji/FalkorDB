@@ -40,7 +40,7 @@ static void BM_mxm_all_V1(benchmark::State &state) {
     LAGraph_Random_Matrix(&A_M, GrB_BOOL, n, n, 5E-7, seed, NULL);
     Delta_Random_Matrix(&B, GrB_BOOL, n, 5E-7, add_density, del_density, seed + 1);
 
-    GrB_OK(Delta_Matrix_setM(A, A_M));
+    GrB_OK(Delta_Matrix_setM(A, &A_M));
     A_M = NULL;
     Delta_Matrix_wait(B, false);
 
@@ -83,7 +83,7 @@ static void BM_mxm_chain_V1(benchmark::State &state) {
         state.PauseTiming();
         GrB_OK(GrB_Matrix_dup(&C_M, C_cpy));
         Delta_Matrix_clear(C);
-        Delta_Matrix_setM(C, C_M);
+        Delta_Matrix_setM(C, &C_M);
         C_M = NULL;
         state.ResumeTiming();
 
