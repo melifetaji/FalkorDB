@@ -17,6 +17,10 @@
 
 #define OP_REQUIRE_NEW_DATA(opRes) (opRes & (OP_DEPLETED | OP_REFRESH)) > 0
 
+#define OP_JOIN_MULTIPLE_STREAMS(op)                     \
+	(OpBase_Type((op)) == OPType_JOIN ||                 \
+	 OpBase_Type((op)) == OPType_CARTESIAN_PRODUCT)
+
 typedef enum {
 	OPType_ALL_NODE_SCAN,
 	OPType_NODE_BY_LABEL_SCAN,
@@ -44,7 +48,6 @@ typedef enum {
 	OPType_UNWIND,
 	OPType_FOREACH,
 	OPType_PROC_CALL,
-	OPType_CALLSUBQUERY,
 	OPType_ARGUMENT,
 	OPType_ARGUMENT_LIST,
 	OPType_CARTESIAN_PRODUCT,
@@ -57,6 +60,9 @@ typedef enum {
 	OPType_AND_APPLY_MULTIPLEXER,
 	OPType_OPTIONAL,
 	OPType_LOAD_CSV,
+	OPType_SUBQUERY_FOREACH,
+	OPType_EMPTY_ROW,
+	OPType_EAGER
 } OPType;
 
 typedef enum {
